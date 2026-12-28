@@ -1,68 +1,54 @@
-# Tavirae — Next.js storefront
+# Tavirae
 
-A real multi-page Next.js (App Router) site built from `data/products.json`
-(10,355 items). Every category and every product gets its own crawlable,
-server-rendered URL with unique `<title>`, meta description, canonical link,
-Open Graph tags, and JSON-LD structured data.
+E-commerce shop for tavirae.com: Next.js (App Router), TypeScript, Tailwind CSS, PostgreSQL with Prisma, Better Auth, Stripe Checkout and Resend.
 
-Nothing is stored in a database — `data/products.json` is the only data
-source, bundled at build time. The cart is React state in the browser tab
-only (no localStorage, no cookies, no server writes).
+## Run it locally
 
-## URL structure
-
-- `/` — home
-- `/category/[category-slug]` — e.g. `/category/lolita-fashion`
-  - filters via query string: `?color=Burgundy&size=L&sale=1&sort=price-asc&page=2`
-- `/category/[category-slug]/[product-slug]` — e.g.
-  `/category/lolita-fashion/sweet-lolita-coats-burgundy-ruffles-polyester-overcoat-coat-winter-lolita-outwears-999526`
-  (the trailing number is the product's feed ID — it's what makes every
-  slug unique even when two listings share a title)
-- `/search?q=...` — search (noindexed, so it doesn't dilute the real pages)
-- `/sitemap.xml` — every category + every product, auto-generated
-- `/robots.txt` — points crawlers at the sitemap
-
-## Local development
-
-```
+```bash
 npm install
+docker run -d --name tavirae-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=tavirae -p 127.0.0.1:5433:5432 postgres:17-alpine
+cp .env.example .env     # DATABASE_URL=postgresql://postgres:dev@127.0.0.1:5433/tavirae
+npm run db:deploy        # create the tables
+npm run db:seed          # categories, 50 draft products, 2 draft articles
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+`SEED_DEMO=true npm run db:seed` on an empty **local** database publishes the drafts with pretend stock, so you can try the shop. It refuses to run against any other host.
 
-## Environment variable (important for SEO)
+To get into `/admin`, register on the site, then run `npm run admin:grant -- you@example.com`.
 
-Set this before building/deploying, or canonical/OG/sitemap URLs will
-default to `http://localhost:3000`:
+## Checks
 
+```bash
+npm run lint && npm run typecheck && npm test
 ```
-NEXT_PUBLIC_SITE_URL=https://your-real-domain.com
+
+Tests need a local database called `tavirae_test`:
+
+```bash
+docker exec tavirae-pg createdb -U postgres tavirae_test
+DATABASE_URL=postgresql://postgres:dev@127.0.0.1:5433/tavirae_test npm run db:deploy
 ```
 
-In Vercel: Project Settings → Environment Variables → add
-`NEXT_PUBLIC_SITE_URL` for Production (and Preview, pointed at your
-`*.vercel.app` URL if you want previews to have correct tags too).
+## Go live
 
-## Deploying
+Do these before merging to `main`. Without a database the site cannot load.
 
-Push this folder to a GitHub repo and import it into Vercel as you would
-any Next.js project — no special build settings needed. Update
-`data/products.json` any time your feed refreshes; product/category pages
-are cached (ISR, revalidating every 1–24h) so a redeploy or the next
-scheduled revalidation picks up new data automatically.
+1. **Database:** create a PostgreSQL database. Set `DATABASE_URL` and `DIRECT_URL` in Vercel. From your machine, with those values set, run `npm run db:deploy` and `npm run db:seed`. Migrations never run by themselves during a deploy.
+2. **Other variables:** set `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET` and `CRON_SECRET`. See `.env.example`.
+3. **Stripe, test mode:** set `STRIPE_SECRET_KEY` (`sk_test_…`). Add a webhook endpoint at `/api/stripe/webhook` for these events, and set `STRIPE_WEBHOOK_SECRET`:
+   `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `payment_intent.payment_failed`, `charge.refunded`.
+4. **Email:** verify your domain in Resend, then set `RESEND_API_KEY` and `EMAIL_FROM`. Password resets and confirmations depend on it.
+5. **Image uploads:** add a Vercel Blob store and set `BLOB_READ_WRITE_TOKEN`.
+6. **In `/admin`:** fill in business details, set a real delivery option, read every policy page, then confirm and publish products.
+7. **Real payments:** after a complete test order and refund, swap in live Stripe keys, add a live webhook, and set `STRIPE_LIVE_ENABLED=true`. Live keys are refused until then.
 
-## Notes on the affiliate model
+## How it works
 
-Every listing here is sold and fulfilled by a retail partner (the feed's
-`link` field). "Add to bag" only tracks items locally in this tab;
-"Continue to retailer" opens each item's real product page in a new tab —
-there's no payment flow to build because Tavirae isn't the merchant of
-record. Outbound retailer links use `rel="sponsored"` per Google's
-guidance for affiliate/paid links.
-
-## Swapping in a different design later
-
-All styling lives in `app/globals.css` as CSS custom properties at the
-top (`--ink`, `--wine`, `--brass`, etc.) — change those and the fonts in
-`app/layout.js` to reskin without touching component logic.
+- **Products** start as drafts. Making one active needs an image and a tick to confirm supply, image rights and facts. The database itself enforces that tick and the limit of 50 active products.
+- **Checkout** (`lib/orders.ts`): the browser sends variant IDs and quantities only. The server prices the order, reserves stock, then opens Stripe Checkout. An order becomes paid only from a verified Stripe result for the exact amount.
+- **Unpaid orders** return their stock when Stripe says the session expired. A daily job (`vercel.json`) catches any missed webhook.
+- **Admin**: every page and action calls `requireAdmin()`, which reads the role from the database.
+- **Old affiliate URLs** (`/category/<category>/<title>-<id>`) redirect to the matching product if it is active, otherwise to its category. More redirects can be added in Settings.
+- **Cookies**: Google Analytics and Meta Pixel load only after consent.
+- `data/products.json` is the old affiliate feed. Only the seed script reads it.
