@@ -80,7 +80,7 @@ export function CartView() {
         </ul>
       </div>
       <aside className="h-fit bg-mist p-6 lg:sticky lg:top-28">
-        <dl><Row label="Subtotal" value={formatMoney(quote.subtotal)} strong /></dl>
+        <dl className="flex justify-between gap-4 text-lg font-medium"><dt>Subtotal</dt><dd className="tabular-nums">{formatMoney(quote.subtotal)}</dd></dl>
         <p className="mt-2 mb-6 text-sm text-moss">Delivery and discount codes are worked out at checkout.</p>
         {blocked ? <button className="btn w-full" disabled>Checkout</button> : <Link href="/checkout" className="btn w-full">Checkout</Link>}
       </aside>

@@ -62,5 +62,5 @@ export function AuthForm({ mode, next = '/account', token = '', name = '' }: { m
 
 export function SignOut() {
   const router = useRouter();
-  return <button className="link" onClick={async () => { await authClient.signOut(); router.push('/'); router.refresh(); }}>Sign out</button>;
+  return <button className="link self-start" onClick={async () => { await authClient.signOut(); router.push('/'); router.refresh(); }}>Sign out</button>;
 }

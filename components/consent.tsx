@@ -64,8 +64,8 @@ export function ConsentGate({ gaId, pixelId }: { gaId?: string; pixelId?: string
           <h2 className="text-xl">Cookies on Tavirae</h2>
           <p className="mt-2 mb-4 text-sm text-moss">We use essential cookies to run the shop. With your permission we also use analytics and marketing cookies. See the <Link className="link" href="/cookie-policy">cookie policy</Link>.</p>
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn btn-sm" onClick={() => save(makeConsent(true, true), consent)}>Accept all</button>
-            <button className="btn btn-sm" onClick={() => save(makeConsent(false, false), consent)}>Reject non-essential</button>
+            <button className="btn btn-sm px-2" onClick={() => save(makeConsent(true, true), consent)}>Accept all</button>
+            <button className="btn btn-sm px-2" onClick={() => save(makeConsent(false, false), consent)}>Reject non-essential</button>
             <Link href="/cookie-preferences" className="link col-span-2 py-2 text-center text-sm">Customise</Link>
           </div>
         </section>

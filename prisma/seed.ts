@@ -32,12 +32,12 @@ async function main() {
   const have = new Set((await db.product.findMany({ where: { legacyId: { not: null } }, select: { legacyId: true } })).map((p) => p.legacyId));
   const active = await db.product.count({ where: { status: 'ACTIVE' } });
   let added = 0;
-  for (const [i, [id, category, name, short]] of CANDIDATES.entries()) {
+  for (const [i, [id, category, name, short, colour]] of CANDIDATES.entries()) {
     if (have.has(id)) continue;
     const f = feed.get(id);
     const categoryId = categories.get(category);
     if (!f || !categoryId) { console.warn(`Skipped ${id}: not in the feed, or its category is missing`); continue; }
-    const colour = f.color ?? '';
+    const clash = f.color && f.color.replace('Gray', 'Grey') !== colour ? ` The feed gives the colour as "${f.color}" but the photo shows ${colour}: check which one the supplier will send.` : '';
     const specs = [['Colour', colour], ['Material', f.material], ['Pattern', f.pattern]].filter((s): s is [string, string] => Boolean(s[1]) && !/^other$/i.test(s[1]!)).map(([n, value]) => ({ name: n, value }));
     const live = demo && active + added < 50;
     await db.product.create({
@@ -47,7 +47,7 @@ async function main() {
         price: Math.round((f.salePrice || f.price) * 100),
         specifications: specs, featured: FEATURED.includes(id),
         status: live ? 'ACTIVE' : 'DRAFT', supplyConfirmed: live, publishedAt: live ? new Date(Date.now() - i * 3_600_000) : null,
-        adminNotes: `Imported from the Milanoo affiliate feed (ID ${id}: "${f.title}"). The price is the partner's own retail price, not yours. Before publishing confirm: supplier and cost, right to use the images, material, sizes and stock.`,
+        adminNotes: `Imported from the Milanoo affiliate feed (ID ${id}: "${f.title}"). The price is the partner's own retail price, not yours. Before publishing confirm: supplier and cost, right to use the images, material, sizes and stock.${clash}`,
         images: { create: [...new Set(f.images)].map((url, position) => ({ url, position, alt: position === 0 ? name : `${name}, alternative view` })) },
         variants: { create: { sku: `TAV-${id}`, colour, size: f.size ?? '', inventory: { create: { quantity: live ? 10 : 0 } } } },
       },
