@@ -1,1 +1,4 @@
-{ "crons": [{ "path": "/api/cron/release-stock", "schedule": "0 4 * * *" }] }
+{
+  "regions": ["dub1"],
+  "crons": [{ "path": "/api/cron/release-stock", "schedule": "0 4 * * *" }]
+}

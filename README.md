@@ -35,6 +35,11 @@ DATABASE_URL=postgresql://postgres:dev@127.0.0.1:5433/tavirae_test npm run db:de
 Do these before merging to `main`. Without a database the site cannot load.
 
 1. **Database:** create a PostgreSQL database. Set `DATABASE_URL` and `DIRECT_URL` in Vercel. From your machine, with those values set, run `npm run db:deploy` and `npm run db:seed`. Migrations never run by themselves during a deploy.
+   With **Supabase**, copy both addresses from **Connect** in the dashboard:
+   - `DATABASE_URL`: transaction pooler, port 6543, ending in `?uselibpqcompat=true&sslmode=require`
+   - `DIRECT_URL`: session pooler, port 5432, ending in `?sslmode=require`
+
+   Turn the Data API off in the Supabase settings: the shop does not use it. Row level security is on for every table as a second barrier, so any new table needs `ENABLE ROW LEVEL SECURITY` in its migration.
 2. **Other variables:** set `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET` and `CRON_SECRET`. See `.env.example`.
 3. **Stripe, test mode:** set `STRIPE_SECRET_KEY` (`sk_test_…`). Add a webhook endpoint at `/api/stripe/webhook` for these events, and set `STRIPE_WEBHOOK_SECRET`:
    `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `payment_intent.payment_failed`, `charge.refunded`.
