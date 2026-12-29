@@ -84,6 +84,7 @@ export function Listing({ products, params, path, emptyTitle = 'Nothing here jus
           <div className="flex items-center gap-4"><button className="btn px-5">Apply</button>{result.filtered && <Link href={val('q') ? `${path}?q=${encodeURIComponent(val('q'))}` : path} className="link text-sm">Clear</Link>}</div>
         </form>
       </details>
+      <h2 className="sr-only">Pieces</h2>
       {result.items.length ? <Grid items={result.items} /> : <Nothing title="No pieces match" href={path === '/search' ? '/shop' : path} action={path === '/search' ? 'Browse the shop' : 'Clear filters'}>Try a broader word, or remove a filter.</Nothing>}
       {result.pages > 1 && (
         <nav aria-label="Pages" className="mt-14 flex justify-center gap-2">

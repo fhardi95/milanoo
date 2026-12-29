@@ -14,6 +14,9 @@
 
 @layer base {
   html { scroll-padding-top: 6rem; }
+  /* Keeps focused controls and the end of the page clear of the fixed cookie banner. */
+  html:has(.cookie-banner) { scroll-padding-bottom: 18rem; }
+  body:has(.cookie-banner) { padding-bottom: 18rem; }
   body { @apply bg-white font-sans text-ink antialiased; }
   h1, h2, h3 { @apply font-display text-balance; }
   button, summary, select, [type='checkbox'], [type='radio'] { cursor: pointer; }

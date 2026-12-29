@@ -4,6 +4,7 @@ import Script from 'next/script';
 import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { CONSENT_COOKIE, makeConsent, parseConsent, type Consent } from '@/lib/consent';
+import { focusMain } from '@/lib/focus';
 
 const listeners = new Set<() => void>();
 const readRaw = () => document.cookie.split('; ').find((c) => c.startsWith(`${CONSENT_COOKIE}=`))?.slice(CONSENT_COOKIE.length + 1) ?? '';
@@ -55,17 +56,19 @@ export function ConsentPreferences() {
 
 export function ConsentGate({ gaId, pixelId }: { gaId?: string; pixelId?: string }) {
   const consent = useConsent();
+  // The banner disappears with the button that had focus, so hand focus back to the page.
+  const choose = (all: boolean) => { save(makeConsent(all, all), consent); focusMain(); };
   const ga = gaId && /^G-[A-Z0-9]+$/.test(gaId) ? gaId : null;
   const pixel = pixelId && /^\d+$/.test(pixelId) ? pixelId : null;
   return (
     <>
       {consent === null && (
-        <section aria-label="Cookie choices" className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white p-5 shadow-[0_-8px_30px_rgb(0_0_0/0.08)] md:inset-x-auto md:bottom-6 md:left-6 md:max-w-md md:border">
+        <section aria-label="Cookie choices" className="cookie-banner fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white p-5 shadow-[0_-8px_30px_rgb(0_0_0/0.08)] md:inset-x-auto md:bottom-6 md:left-6 md:max-w-md md:border">
           <h2 className="text-xl">Cookies on Tavirae</h2>
           <p className="mt-2 mb-4 text-sm text-moss">We use essential cookies to run the shop. With your permission we also use analytics and marketing cookies. See the <Link className="link" href="/cookie-policy">cookie policy</Link>.</p>
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn btn-sm px-2" onClick={() => save(makeConsent(true, true), consent)}>Accept all</button>
-            <button className="btn btn-sm px-2" onClick={() => save(makeConsent(false, false), consent)}>Reject non-essential</button>
+            <button className="btn btn-sm px-2" onClick={() => choose(true)}>Accept all</button>
+            <button className="btn btn-sm px-2" onClick={() => choose(false)}>Reject non-essential</button>
             <Link href="/cookie-preferences" className="link col-span-2 py-2 text-center text-sm">Customise</Link>
           </div>
         </section>

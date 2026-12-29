@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { checkout, quoteBag, type Quote } from '@/actions/shop';
+import { focusMain } from '@/lib/focus';
 import { formatMoney } from '@/lib/money';
 import { bag, useBag } from './bag';
 
@@ -50,7 +51,7 @@ export function CartView() {
         {quote.missing.length > 0 && (
           <div role="alert" className="mb-6 flex flex-wrap items-center gap-4 bg-mist p-4">
             <p>Some items in your bag are no longer sold.</p>
-            <button className="link" onClick={() => bag.remove(quote.missing)}>Remove them</button>
+            <button className="link" onClick={() => { bag.remove(quote.missing); focusMain(); }}>Remove them</button>
           </div>
         )}
         <ul className="border-t border-line">
@@ -72,7 +73,7 @@ export function CartView() {
                       {Array.from({ length: Math.max(l.quantity, Math.min(10, l.stock)) }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
                     </select>
                   </label>
-                  <button className="link text-sm" onClick={() => bag.remove([l.variantId])} aria-label={`Remove ${l.name}`}>Remove</button>
+                  <button className="link text-sm" onClick={() => { bag.remove([l.variantId]); focusMain(); }} aria-label={`Remove ${l.name}`}>Remove</button>
                 </div>
               </div>
             </li>

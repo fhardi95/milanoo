@@ -37,7 +37,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           </div>
         </div>
       </header>
-      <main id="main" className="min-h-[60vh]">{children}</main>
+      <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">{children}</main>
       <footer className="on-dark bg-bottle text-white">
         <div className="wrap grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div><p className="font-display text-2xl tracking-[0.22em]">TAVIRAE</p><p className="mt-4 max-w-[30ch] text-white/85">A small wardrobe for occasions. Never more than fifty pieces at a time.</p></div>
